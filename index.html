@@ -27,28 +27,29 @@
       background: radial-gradient(circle at top, #0f1923 0%, var(--bg) 65%);
       color: var(--text);
       font-family: "Courier New", Courier, monospace;
-      padding: 1.5rem;
+      padding: 2rem 1.5rem;
     }
 
+    /* Apartado agrandado del buscador */
     .terminal {
       width: 100%;
-      max-width: 720px;
+      max-width: 960px;
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 2rem;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      border-radius: 10px;
+      padding: 2.75rem 2.5rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
     }
 
     .header {
       border-bottom: 1px solid var(--border);
-      padding-bottom: 1rem;
-      margin-bottom: 1.5rem;
+      padding-bottom: 1.25rem;
+      margin-bottom: 2rem;
     }
 
     .header h1 {
-      margin: 0 0 0.35rem;
-      font-size: 1.35rem;
+      margin: 0 0 0.45rem;
+      font-size: 1.75rem;
       letter-spacing: 0.08em;
       color: var(--accent);
       text-transform: uppercase;
@@ -56,52 +57,55 @@
 
     .header p {
       margin: 0;
-      font-size: 0.85rem;
+      font-size: 0.98rem;
       color: var(--muted);
     }
 
     form {
       display: flex;
-      gap: 0.6rem;
+      gap: 0.85rem;
+      align-items: stretch;
     }
 
     input {
       flex: 1;
-      padding: 0.8rem 1rem;
+      min-height: 58px;
+      padding: 1rem 1.25rem;
       background: #06090c;
       border: 1px solid var(--border);
-      border-radius: 4px;
+      border-radius: 6px;
       color: #e6edf3;
       font-family: inherit;
-      font-size: 0.95rem;
+      font-size: 1.15rem;
       outline: none;
     }
 
     input:focus {
       border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(63, 185, 80, 0.18);
     }
 
     button {
-      padding: 0.8rem 1.3rem;
+      min-height: 58px;
+      padding: 1rem 2rem;
       background: var(--accent);
       color: #061108;
       border: 0;
-      border-radius: 4px;
+      border-radius: 6px;
       font-family: inherit;
+      font-size: 1.05rem;
       font-weight: bold;
       cursor: pointer;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
     }
 
-    button:hover {
-      filter: brightness(1.1);
-    }
+    button:hover { filter: brightness(1.1); }
 
     #estado {
-      margin-top: 1.2rem;
-      font-size: 0.9rem;
-      min-height: 1.2rem;
+      margin-top: 1.4rem;
+      font-size: 1rem;
+      min-height: 1.4rem;
     }
 
     .ok { color: var(--accent); }
@@ -109,27 +113,72 @@
     .wait { color: var(--muted); }
 
     #resultado {
-      margin-top: 1rem;
+      margin-top: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
     }
+
+    .recorte-texto {
+      background: #06090c;
+      border-left: 4px solid var(--accent);
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 1.15rem 1.25rem;
+      border-radius: 6px;
+      white-space: pre-wrap;
+      line-height: 1.55;
+      font-size: 1rem;
+      color: #dce7f2;
+    }
+
+    .archivo-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      background: #06090c;
+      border: 1px solid var(--border);
+      padding: 1rem 1.2rem;
+      border-radius: 6px;
+      font-size: 0.98rem;
+    }
+
+    .archivo-btn {
+      display: inline-block;
+      padding: 0.7rem 1.15rem;
+      background: #1f6feb;
+      color: #fff;
+      text-decoration: none;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    .archivo-btn:hover { filter: brightness(1.15); }
 
     #resultado img {
       max-width: 100%;
-      border-radius: 4px;
+      border-radius: 6px;
       border: 1px solid var(--border);
       display: block;
     }
 
-    @media (max-width: 520px) {
-      form { flex-direction: column; }
-      .terminal { padding: 1.25rem; }
+    @media (max-width: 640px) {
+      form, .archivo-box { flex-direction: column; align-items: stretch; }
+      .terminal { padding: 1.5rem 1.15rem; }
+      .header h1 { font-size: 1.35rem; }
+      button { width: 100%; }
     }
   </style>
 </head>
 <body>
   <main class="terminal">
     <div class="header">
-      <h1>&gt; Buscador De Archivos LDS</h1>
-      <p>Ingrese clave autorizada para recuperar el registro vinculado.</p>
+      <h1>&gt; Terminal de Archivo LDS</h1>
+      <p>Ingrese una clave autorizada para recuperar registros visuales, notas o archivos.</p>
     </div>
 
     <form id="buscador">
@@ -148,10 +197,26 @@
   </main>
 
   <script>
-    // Agrega aquí tus claves (en minúsculas y sin tildes) y el nombre exacto del archivo dentro de Pistas/
     const pistas = {
-      "prueba": "Pistas/ejemplo.png",
-      "eclipse-09": "Pistas/a7b9x.png"
+      "eclipse-09": {
+        imagen: "Pistas/a7b9x.png",
+        texto: "Fragmento recuperado 09: 'No abras la compuerta antes de las 03:00.'",
+        archivo: {
+          nombre: "informe_09.pdf",
+          url: "Archivos/informe_09.pdf",
+          etiqueta: "Descargar informe_09.pdf"
+        }
+      },
+      "nota-rota": {
+        texto: "Solo queda media frase escrita con tinta roja..."
+      },
+      "pack-campo": {
+        archivo: {
+          nombre: "evidencia.zip",
+          url: "Archivos/evidencia.zip",
+          etiqueta: "Descargar paquete (.zip)"
+        }
+      }
     };
 
     const normalizar = (texto) =>
@@ -162,6 +227,74 @@
     const estado = document.getElementById("estado");
     const resultado = document.getElementById("resultado");
 
+    function renderPista(entrada) {
+      resultado.innerHTML = "";
+
+      if (entrada.texto) {
+        const divTexto = document.createElement("div");
+        divTexto.className = "recorte-texto";
+        divTexto.textContent = entrada.texto;
+        resultado.appendChild(divTexto);
+      }
+
+      if (entrada.imagen) {
+        const img = document.createElement("img");
+        img.src = entrada.imagen;
+        img.alt = "Pista visual desbloqueada";
+        resultado.appendChild(img);
+      }
+
+      if (entrada.archivo) {
+        const box = document.createElement("div");
+        box.className = "archivo-box";
+
+        const nombre = document.createElement("span");
+        nombre.textContent = `Archivo adjunto: ${entrada.archivo.nombre}`;
+
+        const enlace = document.createElement("a");
+        enlace.className = "archivo-btn";
+        enlace.href = entrada.archivo.url;
+        enlace.textContent = entrada.archivo.etiqueta || "Descargar archivo";
+        enlace.setAttribute("download", entrada.archivo.nombre || "");
+
+        enlace.addEventListener("click", async (e) => {
+          const urlObj = new URL(entrada.archivo.url, window.location.href);
+          if (urlObj.origin !== window.location.origin) return;
+
+          e.preventDefault();
+          const textoOriginal = enlace.textContent;
+          enlace.textContent = "Descargando...";
+          enlace.style.pointerEvents = "none";
+
+          try {
+            const resp = await fetch(entrada.archivo.url, { cache: "no-store" });
+            if (!resp.ok) throw new Error("HTTP " + resp.status);
+            const blob = await resp.blob();
+            const blobUrl = URL.createObjectURL(blob);
+
+            const temp = document.createElement("a");
+            temp.href = blobUrl;
+            temp.download = entrada.archivo.nombre || "archivo";
+            document.body.appendChild(temp);
+            temp.click();
+            temp.remove();
+
+            setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+            enlace.textContent = textoOriginal;
+          } catch {
+            window.open(entrada.archivo.url, "_blank", "noopener");
+            enlace.textContent = textoOriginal;
+          } finally {
+            enlace.style.pointerEvents = "";
+          }
+        });
+
+        box.appendChild(nombre);
+        box.appendChild(enlace);
+        resultado.appendChild(box);
+      }
+    }
+
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       const clave = normalizar(input.value);
@@ -170,10 +303,11 @@
       estado.textContent = "Consultando archivo...";
 
       setTimeout(() => {
-        if (pistas[clave]) {
+        const entrada = pistas[clave];
+        if (entrada) {
           estado.className = "ok";
           estado.textContent = "REGISTRO ENCONTRADO:";
-          resultado.innerHTML = `<img src="${pistas[clave]}" alt="Pista desbloqueada" />`;
+          renderPista(entrada);
         } else {
           estado.className = "err";
           estado.textContent = "ERROR: No existen registros para esa clave.";
