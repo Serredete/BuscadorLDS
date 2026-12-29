@@ -132,6 +132,27 @@
       color: #dce7f2;
     }
 
+    .media-box {
+      background: #06090c;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.9rem;
+    }
+
+    #resultado img,
+    #resultado video {
+      width: 100%;
+      max-width: 100%;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+
+    #resultado audio {
+      width: 100%;
+      display: block;
+    }
+
     .archivo-box {
       display: flex;
       align-items: center;
@@ -158,13 +179,6 @@
 
     .archivo-btn:hover { filter: brightness(1.15); }
 
-    #resultado img {
-      max-width: 100%;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      display: block;
-    }
-
     @media (max-width: 640px) {
       form, .archivo-box { flex-direction: column; align-items: stretch; }
       .terminal { padding: 1.5rem 1.15rem; }
@@ -177,7 +191,7 @@
   <main class="terminal">
     <div class="header">
       <h1>&gt; Terminal de Archivo LDS</h1>
-      <p>Ingrese una clave autorizada para recuperar registros visuales, notas o archivos.</p>
+      <p>Ingrese una clave autorizada para recuperar registros visuales, audio, video o archivos.</p>
     </div>
 
     <form id="buscador">
@@ -197,28 +211,45 @@
 
   <script>
     // =========================================================
-    // TABLA FACIL DE PISTAS (SOLO EDITA ESTE BLOQUE)
+    // TABLA FACIL DE PISTAS (TODOS LOS ARCHIVOS EN Pistas/)
+    // Tipos soportados: "imagen", "video", "audio", "archivo"
     // =========================================================
- const PISTAS = [
-  {
-    clave: "29",
-    archivo: "Pistas/a7b9x.png",
-    texto: "Imagen recuperada del RawHolow Nominada: Gem Alert",
-    verImagen: true,
-    descargar: false
-  },
-  {
-    clave: "1",
-    archivo: "Pistas/Atx23.png",
-    texto: "Registro ATX-23 recuperado.",
-    verImagen: true,
-    descargar: true,
-  }
-];
+    const PISTAS = [
+      {
+        clave: "29",
+        archivo: "Pistas/a7b9x.png",
+        tipo: "imagen",
+        texto: "Imagen recuperada del RawHolow Nominada: Gem Alert",
+        descargar: false
+      },
+      {
+        clave: "76",
+        archivo: "Pistas/#76.png",
+        tipo: "imagen",
+        texto: "Registro visual #76 recuperado.",
+        descargar: true
+      },
+      {
+        clave: "39",
+        archivo: "Pistas/0329 (1).mp4",
+        tipo: "video",
+        texto: "Grabacion 0329 recuperada.",
+        descargar: true
+      },
+      {
+        clave: "24",
+        archivo: "Pistas/Song for my impossible death - (SERREDETE & 24-LMS).ogg",
+        tipo: "audio",
+        texto: "Pista de audio: Song for my impossible death.",
+        descargar: true
+      }
+    ];
     // =========================================================
 
     const normalizar = (texto) =>
       texto.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+    const codificarRuta = (ruta) => encodeURI(ruta).replace(/#/g, "%23");
 
     const mapaPistas = Object.fromEntries(
       PISTAS.map((item) => [normalizar(item.clave), item])
@@ -239,64 +270,87 @@
         resultado.appendChild(divTexto);
       }
 
-      if (item.verImagen && item.archivo) {
-        const img = document.createElement("img");
-        img.src = item.archivo;
-        img.alt = "Pista visual desbloqueada";
-        resultado.appendChild(img);
-      }
+      if (item.archivo) {
+        const urlSegura = codificarRuta(item.archivo);
+        const tipo = (item.tipo || "").toLowerCase();
 
-      if (item.descargar && item.archivo) {
-        const nombreArchivo =
-          item.nombreDescarga || item.archivo.split("/").pop() || "archivo";
+        if (tipo === "imagen") {
+          const img = document.createElement("img");
+          img.src = urlSegura;
+          img.alt = "Pista visual desbloqueada";
+          resultado.appendChild(img);
+        } else if (tipo === "video") {
+          const box = document.createElement("div");
+          box.className = "media-box";
+          const video = document.createElement("video");
+          video.src = urlSegura;
+          video.controls = true;
+          video.preload = "metadata";
+          box.appendChild(video);
+          resultado.appendChild(box);
+        } else if (tipo === "audio") {
+          const box = document.createElement("div");
+          box.className = "media-box";
+          const audio = document.createElement("audio");
+          audio.src = urlSegura;
+          audio.controls = true;
+          audio.preload = "metadata";
+          box.appendChild(audio);
+          resultado.appendChild(box);
+        }
 
-        const box = document.createElement("div");
-        box.className = "archivo-box";
+        if (item.descargar) {
+          const nombreArchivo =
+            item.nombreDescarga || item.archivo.split("/").pop() || "archivo";
 
-        const nombre = document.createElement("span");
-        nombre.textContent = `Archivo adjunto: ${nombreArchivo}`;
+          const box = document.createElement("div");
+          box.className = "archivo-box";
 
-        const enlace = document.createElement("a");
-        enlace.className = "archivo-btn";
-        enlace.href = item.archivo;
-        enlace.textContent = `Descargar ${nombreArchivo}`;
-        enlace.setAttribute("download", nombreArchivo);
+          const nombre = document.createElement("span");
+          nombre.textContent = `Archivo adjunto: ${nombreArchivo}`;
 
-        enlace.addEventListener("click", async (e) => {
-          const urlObj = new URL(item.archivo, window.location.href);
-          if (urlObj.origin !== window.location.origin) return;
+          const enlace = document.createElement("a");
+          enlace.className = "archivo-btn";
+          enlace.href = urlSegura;
+          enlace.textContent = `Descargar ${nombreArchivo}`;
+          enlace.setAttribute("download", nombreArchivo);
 
-          e.preventDefault();
-          const textoOriginal = enlace.textContent;
-          enlace.textContent = "Descargando...";
-          enlace.style.pointerEvents = "none";
+          enlace.addEventListener("click", async (e) => {
+            const urlObj = new URL(urlSegura, window.location.href);
+            if (urlObj.origin !== window.location.origin) return;
 
-          try {
-            const resp = await fetch(item.archivo, { cache: "no-store" });
-            if (!resp.ok) throw new Error("HTTP " + resp.status);
-            const blob = await resp.blob();
-            const blobUrl = URL.createObjectURL(blob);
+            e.preventDefault();
+            const textoOriginal = enlace.textContent;
+            enlace.textContent = "Descargando...";
+            enlace.style.pointerEvents = "none";
 
-            const temp = document.createElement("a");
-            temp.href = blobUrl;
-            temp.download = nombreArchivo;
-            document.body.appendChild(temp);
-            temp.click();
-            temp.remove();
+            try {
+              const resp = await fetch(urlSegura, { cache: "no-store" });
+              if (!resp.ok) throw new Error("HTTP " + resp.status);
+              const blob = await resp.blob();
+              const blobUrl = URL.createObjectURL(blob);
 
-            setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
-            enlace.textContent = textoOriginal;
-          } catch {
-            window.open(item.archivo, "_blank", "noopener");
-            enlace.textContent = textoOriginal;
-          } finally {
-            enlace.style.pointerEvents = "";
-          }
-        });
+              const temp = document.createElement("a");
+              temp.href = blobUrl;
+              temp.download = nombreArchivo;
+              document.body.appendChild(temp);
+              temp.click();
+              temp.remove();
 
-        box.appendChild(nombre);
-        box.appendChild(enlace);
-        resultado.appendChild(box);
+              setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+              enlace.textContent = textoOriginal;
+            } catch {
+              window.open(urlSegura, "_blank", "noopener");
+              enlace.textContent = textoOriginal;
+            } finally {
+              enlace.style.pointerEvents = "";
+            }
+          });
+
+          box.appendChild(nombre);
+          box.appendChild(enlace);
+          resultado.appendChild(box);
+        }
       }
     }
 
