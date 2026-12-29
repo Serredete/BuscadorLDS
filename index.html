@@ -30,7 +30,6 @@
       padding: 2rem 1.5rem;
     }
 
-    /* Apartado agrandado del buscador */
     .terminal {
       width: 100%;
       max-width: 960px;
@@ -197,68 +196,89 @@
   </main>
 
   <script>
-    const pistas = {
-      "eclipse-09": {
-        imagen: "Pistas/a7b9x.png",
-        texto: "Fragmento recuperado 09: 'No abras la compuerta antes de las 03:00.'",
-        archivo: {
-          nombre: "informe_09.pdf",
-          url: "Archivos/informe_09.pdf",
-          etiqueta: "Descargar informe_09.pdf"
-        }
+    // =========================================================
+    // TABLA FACIL DE PISTAS (SOLO EDITA ESTE BLOQUE)
+    // =========================================================
+    const PISTAS = [
+      {
+        clave: "atx-23",
+        archivo: "Archivos/Atx23.png",
+        texto: "Registro visual ATX-23 recuperado.",
+        verImagen: true,
+        descargar: true
       },
-      "nota-rota": {
-        texto: "Solo queda media frase escrita con tinta roja..."
+      {
+        clave: "eclipse-09",
+        archivo: "Pistas/a7b9x.png",
+        texto: "Fragmento 09: 'No abras la compuerta antes de las 03:00.'",
+        verImagen: true,
+        descargar: false
       },
-      "pack-campo": {
-        archivo: {
-          nombre: "evidencia.zip",
-          url: "Archivos/evidencia.zip",
-          etiqueta: "Descargar paquete (.zip)"
-        }
+      {
+        clave: "nota-rota",
+        archivo: "",
+        texto: "Solo queda media frase escrita con tinta roja...",
+        verImagen: false,
+        descargar: false
+      },
+      {
+        clave: "pack-campo",
+        archivo: "Archivos/evidencia.zip",
+        texto: "Paquete de campo listo para descargar.",
+        verImagen: false,
+        descargar: true,
+        nombreDescarga: "evidencia.zip"
       }
-    };
+    ];
+    // =========================================================
 
     const normalizar = (texto) =>
       texto.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+    const mapaPistas = Object.fromEntries(
+      PISTAS.map((item) => [normalizar(item.clave), item])
+    );
 
     const form = document.getElementById("buscador");
     const input = document.getElementById("clave");
     const estado = document.getElementById("estado");
     const resultado = document.getElementById("resultado");
 
-    function renderPista(entrada) {
+    function renderPista(item) {
       resultado.innerHTML = "";
 
-      if (entrada.texto) {
+      if (item.texto) {
         const divTexto = document.createElement("div");
         divTexto.className = "recorte-texto";
-        divTexto.textContent = entrada.texto;
+        divTexto.textContent = item.texto;
         resultado.appendChild(divTexto);
       }
 
-      if (entrada.imagen) {
+      if (item.verImagen && item.archivo) {
         const img = document.createElement("img");
-        img.src = entrada.imagen;
+        img.src = item.archivo;
         img.alt = "Pista visual desbloqueada";
         resultado.appendChild(img);
       }
 
-      if (entrada.archivo) {
+      if (item.descargar && item.archivo) {
+        const nombreArchivo =
+          item.nombreDescarga || item.archivo.split("/").pop() || "archivo";
+
         const box = document.createElement("div");
         box.className = "archivo-box";
 
         const nombre = document.createElement("span");
-        nombre.textContent = `Archivo adjunto: ${entrada.archivo.nombre}`;
+        nombre.textContent = `Archivo adjunto: ${nombreArchivo}`;
 
         const enlace = document.createElement("a");
         enlace.className = "archivo-btn";
-        enlace.href = entrada.archivo.url;
-        enlace.textContent = entrada.archivo.etiqueta || "Descargar archivo";
-        enlace.setAttribute("download", entrada.archivo.nombre || "");
+        enlace.href = item.archivo;
+        enlace.textContent = `Descargar ${nombreArchivo}`;
+        enlace.setAttribute("download", nombreArchivo);
 
         enlace.addEventListener("click", async (e) => {
-          const urlObj = new URL(entrada.archivo.url, window.location.href);
+          const urlObj = new URL(item.archivo, window.location.href);
           if (urlObj.origin !== window.location.origin) return;
 
           e.preventDefault();
@@ -267,14 +287,14 @@
           enlace.style.pointerEvents = "none";
 
           try {
-            const resp = await fetch(entrada.archivo.url, { cache: "no-store" });
+            const resp = await fetch(item.archivo, { cache: "no-store" });
             if (!resp.ok) throw new Error("HTTP " + resp.status);
             const blob = await resp.blob();
             const blobUrl = URL.createObjectURL(blob);
 
             const temp = document.createElement("a");
             temp.href = blobUrl;
-            temp.download = entrada.archivo.nombre || "archivo";
+            temp.download = nombreArchivo;
             document.body.appendChild(temp);
             temp.click();
             temp.remove();
@@ -282,7 +302,7 @@
             setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
             enlace.textContent = textoOriginal;
           } catch {
-            window.open(entrada.archivo.url, "_blank", "noopener");
+            window.open(item.archivo, "_blank", "noopener");
             enlace.textContent = textoOriginal;
           } finally {
             enlace.style.pointerEvents = "";
@@ -303,11 +323,11 @@
       estado.textContent = "Consultando archivo...";
 
       setTimeout(() => {
-        const entrada = pistas[clave];
-        if (entrada) {
+        const item = mapaPistas[clave];
+        if (item) {
           estado.className = "ok";
           estado.textContent = "REGISTRO ENCONTRADO:";
-          renderPista(entrada);
+          renderPista(item);
         } else {
           estado.className = "err";
           estado.textContent = "ERROR: No existen registros para esa clave.";
