@@ -1,16 +1,185 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="robots" content="noindex, nofollow">
-  <title>Página privada</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Buscador LDS — Archivo</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 4rem auto; padding: 0 1rem; line-height: 1.6; }
+    :root {
+      --bg: #070a0d;
+      --panel: #0d131a;
+      --border: #1e2d3d;
+      --text: #c9d6e2;
+      --accent: #3fb950;
+      --error: #f85149;
+      --muted: #6e7f91;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #0f1923 0%, var(--bg) 65%);
+      color: var(--text);
+      font-family: "Courier New", Courier, monospace;
+      padding: 1.5rem;
+    }
+
+    .terminal {
+      width: 100%;
+      max-width: 720px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .header h1 {
+      margin: 0 0 0.35rem;
+      font-size: 1.35rem;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .header p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    form {
+      display: flex;
+      gap: 0.6rem;
+    }
+
+    input {
+      flex: 1;
+      padding: 0.8rem 1rem;
+      background: #06090c;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: #e6edf3;
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+    }
+
+    button {
+      padding: 0.8rem 1.3rem;
+      background: var(--accent);
+      color: #061108;
+      border: 0;
+      border-radius: 4px;
+      font-family: inherit;
+      font-weight: bold;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    button:hover {
+      filter: brightness(1.1);
+    }
+
+    #estado {
+      margin-top: 1.2rem;
+      font-size: 0.9rem;
+      min-height: 1.2rem;
+    }
+
+    .ok { color: var(--accent); }
+    .err { color: var(--error); }
+    .wait { color: var(--muted); }
+
+    #resultado {
+      margin-top: 1rem;
+    }
+
+    #resultado img {
+      max-width: 100%;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+
+    @media (max-width: 520px) {
+      form { flex-direction: column; }
+      .terminal { padding: 1.25rem; }
+    }
   </style>
 </head>
 <body>
-  <h1>Acceso privado</h1>
-  <p>Si estás viendo esto, es porque tenés el enlace.</p>
+  <main class="terminal">
+    <div class="header">
+      <h1>&gt; Terminal de Archivo LDS</h1>
+      <p>Ingrese una clave autorizada para recuperar el registro visual.</p>
+    </div>
+
+    <form id="buscador">
+      <input
+        id="clave"
+        type="text"
+        placeholder="Introduzca la clave..."
+        autocomplete="off"
+        required
+      />
+      <button type="submit">Buscar</button>
+    </form>
+
+    <div id="estado" aria-live="polite"></div>
+    <div id="resultado"></div>
+  </main>
+
+  <script>
+    // Agrega aquí tus claves (en minúsculas y sin tildes) y el nombre exacto del archivo dentro de Pistas/
+    const pistas = {
+      "prueba": "Pistas/ejemplo.png",
+      "eclipse-09": "Pistas/a7b9x.png"
+    };
+
+    const normalizar = (texto) =>
+      texto.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+    const form = document.getElementById("buscador");
+    const input = document.getElementById("clave");
+    const estado = document.getElementById("estado");
+    const resultado = document.getElementById("resultado");
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const clave = normalizar(input.value);
+      resultado.innerHTML = "";
+      estado.className = "wait";
+      estado.textContent = "Consultando archivo...";
+
+      setTimeout(() => {
+        if (pistas[clave]) {
+          estado.className = "ok";
+          estado.textContent = "REGISTRO ENCONTRADO:";
+          resultado.innerHTML = `<img src="${pistas[clave]}" alt="Pista desbloqueada" />`;
+        } else {
+          estado.className = "err";
+          estado.textContent = "ERROR: No existen registros para esa clave.";
+        }
+      }, 450);
+    });
+  </script>
 </body>
 </html>
